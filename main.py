@@ -17,9 +17,16 @@ MAX_CHARS = 140
 
 
 def check_line(line: str) -> None:
-    """Raise ValueError if *line* breaks the entry rules."""
+    """Raise ValueError if *line* breaks the entry rules.
+
+    Beyond the length and final-period rules, the line must be a single
+    line with no surrounding whitespace, so the file content is exactly
+    the text the pillow supposedly sent -- nothing padded, nothing split.
+    """
     if not line or "\n" in line or "\r" in line:
         raise ValueError("entry must be one non-empty line")
+    if line != line.strip():
+        raise ValueError("entry must not have leading or trailing whitespace")
     if len(line) > MAX_CHARS:
         raise ValueError(f"entry is {len(line)} characters; limit is {MAX_CHARS}")
     if not line.endswith("."):
